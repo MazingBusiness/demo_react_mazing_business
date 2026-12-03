@@ -179,7 +179,7 @@ const QuickOrderGrid = ({ filters, onPriceRangeUpdate }) => {
         filters?.min_price || "",
         filters?.max_price || "",
         filters?.location_id || "",
-        filters?.inhouse_product || "",
+        filters?.inhouse_product ?? "",
         price_sort,
         filters?.delivery ?? "",
         page

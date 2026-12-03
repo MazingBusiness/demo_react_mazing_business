@@ -33,7 +33,6 @@ const QuickOrderContent = () => {
     String(incomingState?.search_text || "").trim()
   );
   const [location_id, setLocationId] = useState(null);
-  const [inhouse_product, setInhouseProduct] = useState(null);
   const [price_sort, setPriceSort] = useState(null);
 
   const [allCategoryGroups, setAllCategoryGroups] = useState([]);
@@ -114,12 +113,11 @@ const QuickOrderContent = () => {
       categories: selectedChildCatIds,
       brands: selectedBrands,
       m_coin_rates: selectedMCoinRates,
-      delivery: selectedDelivery,
+      inhouse_product: selectedDelivery,
       search_text,
       min_price: isPriceDirty ? currentMin : "",
       max_price: isPriceDirty ? currentMax : "",
       location_id,
-      inhouse_product,
       price_sort,
     }),
     [
@@ -132,7 +130,6 @@ const QuickOrderContent = () => {
       currentMin,
       currentMax,
       location_id,
-      inhouse_product,
       price_sort,
       isPriceDirty,
     ]
@@ -477,7 +474,6 @@ const QuickOrderContent = () => {
     selectedDelivery,
     search_text,
     location_id,
-    inhouse_product,
   ]);
 
   const toggleCatG = (groupId) => {
