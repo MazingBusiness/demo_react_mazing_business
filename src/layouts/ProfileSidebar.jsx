@@ -22,6 +22,9 @@ const ProfileSidebar = () => {
   const location = useLocation();
   const currentPath = location.pathname;
   const [user, setUser] = useState(getLoggedInUser());
+  const isCashAndCarryCustomer = Number(
+    user?.cash_and_carry ?? user?.user?.cash_and_carry ?? user?.data?.user?.cash_and_carry ?? user?.data?.cash_and_carry
+  ) === 1;
 
   useEffect(() => {
     const loadUser = async () => {
@@ -196,16 +199,18 @@ const ProfileSidebar = () => {
           <span className="menu-title">Statement</span>
         </NavLink>
 
-        <NavLink to="/mcoin-statement"
-          className={`sidebar-menu-item ${
-            isActive("/mcoin-statement") ? "active" : ""
-          }`}
-        >
-          <span className="menu-icon">
-            <img src={icon4} alt="Statement" />
-          </span>
-          <span className="menu-title">Mcoin Statement</span>
-        </NavLink>
+        {!isCashAndCarryCustomer && (
+          <NavLink to="/mcoin-statement"
+            className={`sidebar-menu-item ${
+              isActive("/mcoin-statement") ? "active" : ""
+            }`}
+          >
+            <span className="menu-icon">
+              <img src={icon4} alt="Statement" />
+            </span>
+            <span className="menu-title">Mcoin Statement</span>
+          </NavLink>
+        )}
         <NavLink
           to="/manage-profile"
           className={`sidebar-menu-item ${

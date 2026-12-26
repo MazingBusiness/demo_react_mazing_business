@@ -68,7 +68,17 @@ const Header = () => {
   const [wishlistCount, setWishlistCount] = useState(0);
 
   /** store login credentials */
-  const [userInfo, setUserInfo] = useState(null);
+  const [userInfo, setUserInfo] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("mazingBusinessLoginInfo"));
+    } catch {
+      return null;
+    }
+  });
+  const isCashAndCarryCustomer = Number(
+    userInfo?.cash_and_carry ?? userInfo?.user?.cash_and_carry ??
+      userInfo?.data?.user?.cash_and_carry ?? userInfo?.data?.cash_and_carry,
+  ) === 1;
   const isActiveGoldUser =
     userInfo?.is_active_gold_user === true ||
     Number(userInfo?.is_active_gold_user ?? userInfo?.authorisation?.is_active_gold_user) === 1;
@@ -445,15 +455,15 @@ const Header = () => {
                 </Link>
               )}
                {/* adding a offer button*/}
-              <button
-                className="special-header-btn offers-btn"
-                onClick={() => navigate("/offers")}
-              >
-                <BiSolidOffer 
-                className="offer-icon"
-                />
-                Offers
-              </button>
+              {!isCashAndCarryCustomer && (
+                <button
+                  className="special-header-btn offers-btn"
+                  onClick={() => navigate("/offers")}
+                >
+                  <BiSolidOffer className="offer-icon" />
+                  Offers
+                </button>
+              )}
                 {/* adding a Pre-arrival button*/}
               <button
                 className="special-header-btn pre-arrival-btn"

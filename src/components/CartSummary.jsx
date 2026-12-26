@@ -3,6 +3,7 @@ import { BsCloudArrowDownFill } from "react-icons/bs";
 import { useNavigate, useLocation } from "react-router-dom";
 import { FiInfo, FiTrash2 } from "react-icons/fi";
 import Swal from "sweetalert2";
+import { getLoggedInUser } from "../utils/authUtils";
 
 import {
   cart,
@@ -37,6 +38,10 @@ const CartSummary = ({
   selectedAddressId,
   canCheckout,
 }) => {
+  const loggedInUser = getLoggedInUser();
+  const customer = loggedInUser?.user ?? loggedInUser?.data?.user ?? loggedInUser?.data ?? loggedInUser;
+  const isCashAndCarryBigCustomer = Number(customer?.cash_and_carry) === 1
+    && String(customer?.cash_and_carry_type ?? "").toLowerCase() === "big";
   const navigate = useNavigate();
   const location = useLocation();
   const isPaymentPage = location.pathname === "/payment";
@@ -599,7 +604,7 @@ const CartSummary = ({
               </label>
             )}
 
-            <div className="mcoin-balance">
+            {!isCashAndCarryBigCustomer && <div className="mcoin-balance">
               <div>
                 <span className="label">You Can Earn M Coins with this order</span>
                 <strong>{twoDecimal(earnMCoinBalance)}</strong>
@@ -607,7 +612,7 @@ const CartSummary = ({
               <div className="value">
                 ₹{twoDecimal(getCoinValueInRupees(earnMCoinBalance))}
               </div>
-            </div>
+            </div>}
 
             {availableMCoinBalance > 0 && (
               <>

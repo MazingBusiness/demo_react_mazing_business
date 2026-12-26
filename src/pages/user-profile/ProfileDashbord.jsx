@@ -8,6 +8,7 @@ import dIcon1 from "../../assets/icons/dIcon1.svg";
 import dIcon2 from "../../assets/icons/dIcon2.svg";
 import dIcon3 from "../../assets/icons/dIcon3.svg";
 import Shape from "../../assets/icons/Shape.svg";
+import { getLoggedInUser } from "../../utils/authUtils";
 
 import {
   cart,
@@ -296,6 +297,9 @@ const ProfileDashbord = () => {
         ?? response?.user
         ?? response?.data
         ?? response;
+      const loggedInUser = getLoggedInUser();
+      const storedUser = loggedInUser?.user ?? loggedInUser?.data?.user ?? loggedInUser?.data ?? loggedInUser;
+      const isCashAndCarryCustomer = Number(user?.cash_and_carry ?? storedUser?.cash_and_carry) === 1;
 
       const activeGoldUser =
         user?.is_active_gold_user === true || Number(user?.is_active_gold_user) === 1;
@@ -303,7 +307,8 @@ const ProfileDashbord = () => {
       setIsActiveGoldUser(activeGoldUser);
       setGoldUser(activeGoldUser ? user?.gold_user ?? null : null);
       setShowGoldUserDiv(
-        user?.show_gold_user_div === true || Number(user?.show_gold_user_div) === 1,
+        !isCashAndCarryCustomer &&
+          (user?.show_gold_user_div === true || Number(user?.show_gold_user_div) === 1),
       );
       setGoldUserRequestSent(
         user?.send_gold_user_request === true || Number(user?.send_gold_user_request) === 1,

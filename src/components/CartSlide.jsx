@@ -204,7 +204,11 @@ const shouldDisableQuantityForSuperPrice = (item, canUpdateSuperPrice) => {
 };
 
 const CartSlide = ({ isCartVisible, toggleCart }) => {
-  const isGoldUser = isActiveGoldUser(getLoggedInUser());
+  const loggedInUser = getLoggedInUser();
+  const customer = loggedInUser?.user ?? loggedInUser?.data?.user ?? loggedInUser?.data ?? loggedInUser;
+  const isCashAndCarryBigCustomer = Number(customer?.cash_and_carry) === 1
+    && String(customer?.cash_and_carry_type ?? "").toLowerCase() === "big";
+  const isGoldUser = isActiveGoldUser(loggedInUser);
   const [cartItems, setCartItems] = useState([]);
 
   // ✅ always store selected ids as STRING to avoid mismatch
@@ -1165,7 +1169,7 @@ const CartSlide = ({ isCartVisible, toggleCart }) => {
 
                               <div className="cartproduct-details">
                                 <span className="product-name">{item?.product?.name}</span>
-                                {item?.product?.is_reward_product == 0 && (
+                                {!isCashAndCarryBigCustomer && item?.product?.is_reward_product == 0 && (
                                   <span className="m-coin">
                                     Earn M Coin :{" "}
                                     <strong>
@@ -1574,7 +1578,7 @@ const CartSlide = ({ isCartVisible, toggleCart }) => {
                 </label>
               )}
 
-              <div className="mcoin-balance">
+              {!isCashAndCarryBigCustomer && <div className="mcoin-balance">
                 <div>
                   <span className="label">You Can Earn M Coins with this order</span>
                   <strong>{twoDecimal(earnMCoinBalance)}</strong>
@@ -1582,7 +1586,7 @@ const CartSlide = ({ isCartVisible, toggleCart }) => {
                 <div className="value">
                   ₹{twoDecimal(Math.floor(earnMCoinBalance / 250))}
                 </div>
-              </div>
+              </div>}
 
               {availableMCoinBalance > 0 && (
                 <>
@@ -1723,12 +1727,12 @@ const CartSlide = ({ isCartVisible, toggleCart }) => {
                 </button>
               ))}
 
-              <button
+              {!isCashAndCarryBigCustomer && <button
                 className="checkout-btn Offer-btn"
                 onClick={() => setOfferModalOpen(true)}
               >
                 Apply Offer
-              </button>
+              </button>}
 
               <button className="checkout-btn" onClick={handleCheckout}>
                 Checkout

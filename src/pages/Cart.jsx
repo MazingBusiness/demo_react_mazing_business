@@ -157,7 +157,11 @@ const getGoldMinimumQuantity = (item) => {
 };
 
 const Cart = ({ isCartVisible, toggleCart }) => {
-  const isGoldUser = isActiveGoldUser(getLoggedInUser());
+  const loggedInUser = getLoggedInUser();
+  const customer = loggedInUser?.user ?? loggedInUser?.data?.user ?? loggedInUser?.data ?? loggedInUser;
+  const isCashAndCarryBigCustomer = Number(customer?.cash_and_carry) === 1
+    && String(customer?.cash_and_carry_type ?? "").toLowerCase() === "big";
+  const isGoldUser = isActiveGoldUser(loggedInUser);
 
   const [cartItems, setCartItems] = useState([]);
   const [selectedCartIds, setSelectedCartIds] = useState([]);   // ✅ cart selection
@@ -591,8 +595,23 @@ const Cart = ({ isCartVisible, toggleCart }) => {
         const payable = Number(responseData.payable_amount || 0);
         const payableDetails = responseData.payable_breakdown || {};
 
-        // could be object or array based on your backend
-        const offerDetails = responseData.offerDetails ?? null;
+        // An offer is applied only when a cart line has an applied_offer_id.
+        // The response-level applied_offer_id can be stale after an offer has
+        // been removed, so do not use it to control the Remove Offer button.
+        const offerDetails = responseData.offerDetails ?? [];
+        const offerDetailsList = Array.isArray(offerDetails)
+          ? offerDetails
+          : offerDetails
+            ? [offerDetails]
+            : [];
+        const appliedOfferId = cart_item
+          .map((item) => item?.applied_offer_id)
+          .find((id) => id !== null && id !== undefined && id !== "");
+        const appliedOfferDetails = appliedOfferId === undefined
+          ? null
+          : offerDetailsList.find(
+              (offer) => String(offer?.id) === String(appliedOfferId)
+            ) ?? { id: appliedOfferId, offer_name: `Offer ${appliedOfferId}` };
 
         const save_for_later = responseData.save_for_later || [];
         const save_for_later_category = responseData.save_for_later_category || [];
@@ -634,8 +653,8 @@ const Cart = ({ isCartVisible, toggleCart }) => {
         setSaveForLaterCount(save_for_later.length);
         setSaveForLaterCategory(save_for_later_category);
 
-        setAppliedOfferDetails(offerDetails);
-        setofferApplied(responseData.applied_offer_id != null ? "1" : "0");
+        setAppliedOfferDetails(appliedOfferDetails);
+        setofferApplied(appliedOfferDetails ? "1" : "0");
 
         // ✅ if cart changed, clean selections that no longer exist
         setSelectedCartIds((prev) => prev.filter((id) => cart_item.some((x) => String(x.id) === String(id))));
@@ -1118,7 +1137,7 @@ const Cart = ({ isCartVisible, toggleCart }) => {
       
                                     <div className="cartproduct-details">
                                       <span className="product-name">{item?.product?.name}</span>
-                                      {item?.product?.is_reward_product == 0 && (
+                                      {!isCashAndCarryBigCustomer && item?.product?.is_reward_product == 0 && (
                                         <span className="m-coin">
                                           Earn M Coin :{" "}
                                           <strong>
@@ -1525,7 +1544,7 @@ const Cart = ({ isCartVisible, toggleCart }) => {
                   </label>
                 )}
 
-                <div className="mcoin-balance">
+                {!isCashAndCarryBigCustomer && <div className="mcoin-balance">
                   <div>
                     <span className="label">You Can Earn M Coins with this order</span>
                     <strong>{twoDecimal(earnMCoinBalance)}</strong>
@@ -1533,7 +1552,7 @@ const Cart = ({ isCartVisible, toggleCart }) => {
                   <div className="value">
                     ₹{twoDecimal(Math.floor(earnMCoinBalance / 250))}
                   </div>
-                </div>
+                </div>}
                 {/* <hr/><br/> */}
                   {availableMCoinBalance > 0 && (
                     <>
@@ -1677,14 +1696,14 @@ const Cart = ({ isCartVisible, toggleCart }) => {
                 >
                   Remove Offer {appliedOfferDetails?.offer_name}
                 </button>
-              ) : (
+              ) : !isCashAndCarryBigCustomer ? (
                 <button
                   className="checkout-btn Offer-btn"
                   onClick={() => setOfferModalOpen(true)}
                 >
                   Apply Offer
                 </button>
-              )}
+              ) : null}
 
               <button className="checkout-btn" onClick={handleCheckout}>
                 Checkout
