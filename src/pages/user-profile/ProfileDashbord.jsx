@@ -512,7 +512,7 @@ const ProfileDashbord = () => {
                     >
                       {goldUserRequestSubmitting
                         ? "Sending request..."
-                        : "Send request to manage become a Gold User"}
+                        : "Send request to manage BECOME A GOLD USER"}
                     </button>
                   )}
                 </div>

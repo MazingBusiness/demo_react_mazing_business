@@ -161,6 +161,7 @@ const Cart = ({ isCartVisible, toggleCart }) => {
   const customer = loggedInUser?.user ?? loggedInUser?.data?.user ?? loggedInUser?.data ?? loggedInUser;
   const isCashAndCarryBigCustomer = Number(customer?.cash_and_carry) === 1
     && String(customer?.cash_and_carry_type ?? "").toLowerCase() === "big";
+  const isCashAndCarryCustomer = Number(customer?.cash_and_carry) === 1;
   const isGoldUser = isActiveGoldUser(loggedInUser);
 
   const [cartItems, setCartItems] = useState([]);
@@ -1058,11 +1059,11 @@ const Cart = ({ isCartVisible, toggleCart }) => {
                   <Link className="deactive">
                     <img src={cartllink2} alt="MenuIcon" /> Shipping Company
                   </Link>
-                  <Link className="deactive">
-                    <img src={cartllink4} alt="MenuIcon" /> Confirmation
+                    <Link className="deactive">
+                    <img src={isCashAndCarryCustomer ? cartllink3 : cartllink4} alt="MenuIcon" /> {isCashAndCarryCustomer ? "Payment" : "Confirmation"}
                   </Link>
                   <Link className="deactive">
-                    <img src={cartllink3} alt="MenuIcon" /> Payment
+                    <img src={isCashAndCarryCustomer ? cartllink4 : cartllink3} alt="MenuIcon" /> {isCashAndCarryCustomer ? "Order Summary" : "Payment"}
                   </Link>
                 </div>
               </div>

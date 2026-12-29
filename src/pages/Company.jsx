@@ -17,9 +17,13 @@ import {
 } from "../api/apiRequest";
 import { verifyGstinForRegistration } from "../api/apiRequestChild";
 import React from "react";
+import { getLoggedInUser } from "../utils/authUtils";
 import toast, { Toaster } from "react-hot-toast";
 
 const Company = () => {
+  const loggedInUser = getLoggedInUser();
+  const customer = loggedInUser?.user ?? loggedInUser?.data?.user ?? loggedInUser?.data ?? loggedInUser;
+  const isCashAndCarryCustomer = Number(customer?.cash_and_carry) === 1;
   const formatCompanyPhone = (value) => {
     const phone = String(value ?? "").trim();
 
@@ -424,10 +428,10 @@ const Company = () => {
                   </Link>
 
                   <Link className="deactive">
-                    <img src={cartllink4} alt="MenuIcon" /> Confirmation
+                    <img src={isCashAndCarryCustomer ? cartllink3 : cartllink4} alt="MenuIcon" /> {isCashAndCarryCustomer ? "Payment" : "Confirmation"}
                   </Link>
                   <Link className="deactive">
-                    <img src={cartllink3} alt="MenuIcon" /> Payment
+                    <img src={isCashAndCarryCustomer ? cartllink4 : cartllink3} alt="MenuIcon" /> {isCashAndCarryCustomer ? "Order Summary" : "Payment"}
                   </Link>
                 </div>
               </div>

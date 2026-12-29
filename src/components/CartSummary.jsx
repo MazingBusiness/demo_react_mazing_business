@@ -42,6 +42,7 @@ const CartSummary = ({
   const customer = loggedInUser?.user ?? loggedInUser?.data?.user ?? loggedInUser?.data ?? loggedInUser;
   const isCashAndCarryBigCustomer = Number(customer?.cash_and_carry) === 1
     && String(customer?.cash_and_carry_type ?? "").toLowerCase() === "big";
+  const isCashAndCarryCustomer = Number(customer?.cash_and_carry) === 1;
   const navigate = useNavigate();
   const location = useLocation();
   const isPaymentPage = location.pathname === "/payment";
@@ -490,7 +491,7 @@ const CartSummary = ({
 
       if (isPaymentPage) {
       } else if (location.pathname === "/company") {
-        navigate("/confirmation");
+        navigate(isCashAndCarryCustomer ? "/cash-and-carry-payment" : "/confirmation");
       } else if (location.pathname === "/confirmation") {
         const res = await orderSubmit();
         const json = res?.res !== undefined ? res : await res.json?.();

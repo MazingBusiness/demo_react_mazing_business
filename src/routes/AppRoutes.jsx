@@ -26,6 +26,8 @@ import TicketDetails from "../pages/user-profile/TicketDetails";
 import PreArrival from "../pages/Pre_Arrival";
 import Cart from "../pages/Cart";
 import Payment from "../pages/Payment";
+import CashAndCarryPayment from "../pages/CashAndCarryPayment";
+import CashAndCarryOrderSummary from "../pages/CashAndCarryOrderSummary";
 import Confirmation from "../pages/Confirmation";
 import Company from "../pages/Company";
 import ProductDetails from "../pages/ProductDetails";
@@ -83,6 +85,8 @@ const AppRoutes = () => {
       <Route path="/quick-order" element={<QuickOrder />} />
       <Route path="/cart" element={<Cart />} />
       <Route path="/payment" element={<Payment />} />
+      <Route path="/cash-and-carry-payment" element={<CashAndCarryPayment />} />
+      <Route path="/cash-and-carry-order-summary" element={<CashAndCarryOrderSummary />} />
       <Route path="/confirmation" element={<Confirmation />} />
       <Route path="/company" element={<Company />} />
       <Route path="/product-details/:slug" element={<ProductDetails />} />
