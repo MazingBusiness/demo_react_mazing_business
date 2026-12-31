@@ -15,7 +15,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 import ProductModal from "./ProductModal.jsx";
 import { getNewArrivalProducts } from "../api/apiRequest.jsx";
-import { getLoggedInUser } from "../utils/authUtils.js";
+import { getLoggedInUser, isCashAndCarryBigUser } from "../utils/authUtils.js";
 
 const renderRating = (rating) => {
   const stars = [];
@@ -67,9 +67,10 @@ const NewArrivals = () => {
       const apiRes = await getNewArrivalProducts();
       const responseData = await apiRes.json();
       const user = getLoggedInUser();
-      const isActiveGoldUser =
+      const isActiveGoldUser = !isCashAndCarryBigUser(user) && (
         user?.is_active_gold_user === true ||
-        Number(user?.is_active_gold_user ?? user?.authorisation?.is_active_gold_user) === 1;
+        Number(user?.is_active_gold_user ?? user?.authorisation?.is_active_gold_user) === 1
+      );
 
       if (responseData?.res && Array.isArray(responseData?.data)) {
         const transformedData = responseData.data.map((item) => {

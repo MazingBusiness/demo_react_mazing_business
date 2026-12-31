@@ -15,7 +15,7 @@ import warrantyIcon from "../assets/icons/warranty.jpeg";
 
 import OfferModal from "../components/OfferModal.jsx";
 import { useNavigate } from "react-router-dom";
-import { getLoggedInUser } from "../utils/authUtils";
+import { getLoggedInUser, isCashAndCarryBigUser } from "../utils/authUtils";
 
 import Swal from "sweetalert2";
 
@@ -208,7 +208,7 @@ const CartSlide = ({ isCartVisible, toggleCart }) => {
   const customer = loggedInUser?.user ?? loggedInUser?.data?.user ?? loggedInUser?.data ?? loggedInUser;
   const isCashAndCarryBigCustomer = Number(customer?.cash_and_carry) === 1
     && String(customer?.cash_and_carry_type ?? "").toLowerCase() === "big";
-  const isGoldUser = isActiveGoldUser(loggedInUser);
+  const isGoldUser = !isCashAndCarryBigUser(loggedInUser) && isActiveGoldUser(loggedInUser);
   const [cartItems, setCartItems] = useState([]);
 
   // ✅ always store selected ids as STRING to avoid mismatch

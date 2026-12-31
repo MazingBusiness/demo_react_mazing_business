@@ -6,7 +6,7 @@ import { getBestSellerProducts } from "../api/apiRequest";
 import CartIcon from "../assets/icons/CartIcon.svg";
 import fastDeliveryIcon from "../assets/icons/fast-delivery.svg";
 import noImage from "../assets/images/no-image.png";
-import { getLoggedInUser } from "../utils/authUtils";
+import { getLoggedInUser, isCashAndCarryBigUser } from "../utils/authUtils";
 import ProductModal from "./ProductModal";
 import { useLoading } from "../context/LoadingContext";
 
@@ -38,9 +38,10 @@ const renderRating = (rating) => {
 const TopSellingProducts = () => {
   const navigate = useNavigate();
   const user = getLoggedInUser();
-  const isActiveGoldUser =
+  const isActiveGoldUser = !isCashAndCarryBigUser(user) && (
     user?.is_active_gold_user === true ||
-    Number(user?.is_active_gold_user ?? user?.authorisation?.is_active_gold_user) === 1;
+    Number(user?.is_active_gold_user ?? user?.authorisation?.is_active_gold_user) === 1
+  );
   const scrollerRef = useRef(null);
   const pausedRef = useRef(false);
   const draggingRef = useRef(false);

@@ -20,7 +20,7 @@ import ProductModal from "./ProductModal.jsx";
 import { FaStar, FaRegStar, FaStarHalfAlt } from "react-icons/fa";
 import { FiChevronRight } from "react-icons/fi";
 import { Link } from "react-router-dom";
-import { getLoggedInUser } from "../utils/authUtils";
+import { getLoggedInUser, isCashAndCarryBigUser } from "../utils/authUtils";
 
 const renderRating = (rating) => {
   const stars = [];
@@ -60,10 +60,10 @@ const RelatedProductsSlider = ({
   preferSuperPrice,
 }) => {
   const user = getLoggedInUser();
-  const isActiveGoldUser = preferSuperPrice ?? (
+  const isActiveGoldUser = !isCashAndCarryBigUser(user) && (preferSuperPrice ?? (
     user?.is_active_gold_user === true ||
     Number(user?.is_active_gold_user ?? user?.authorisation?.is_active_gold_user) === 1
-  );
+  ));
   const products = useMemo(() => {
     const source = Array.isArray(suppliedProducts) ? suppliedProducts : demoProducts;
 

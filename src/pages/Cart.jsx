@@ -18,7 +18,7 @@ import noImage from "../assets/images/no-image.png";
 
 import OfferModal from "../components/OfferModal.jsx";
 import CartSummary from "../components/CartSummary.jsx";
-import { getLoggedInUser } from "../utils/authUtils";
+import { getLoggedInUser, isCashAndCarryBigUser } from "../utils/authUtils";
 
 import Swal from "sweetalert2";
 
@@ -162,7 +162,7 @@ const Cart = ({ isCartVisible, toggleCart }) => {
   const isCashAndCarryBigCustomer = Number(customer?.cash_and_carry) === 1
     && String(customer?.cash_and_carry_type ?? "").toLowerCase() === "big";
   const isCashAndCarryCustomer = Number(customer?.cash_and_carry) === 1;
-  const isGoldUser = isActiveGoldUser(loggedInUser);
+  const isGoldUser = !isCashAndCarryBigUser(loggedInUser) && isActiveGoldUser(loggedInUser);
 
   const [cartItems, setCartItems] = useState([]);
   const [selectedCartIds, setSelectedCartIds] = useState([]);   // ✅ cart selection

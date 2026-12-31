@@ -469,8 +469,13 @@ export const getMegaMenu = async () => {
 
 //Get Banners
 export const getAllSliders = async () => {
+  const token = getAuthToken();
   const response = await fetch(`${API_BASE_URL}home/get-sliders`, {
     method: "GET",
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      Accept: "application/json",
+    },
   });
   return response;
 };
@@ -2124,6 +2129,39 @@ export const orderSubmit = async () => {
   return response;
 };
 
+export const createCashAndCarryZohoPaymentSession = async () => {
+  const header = getHeader();
+  if (!header) throw new Error("Authorization token missing");
+  const response = await fetch(`${API_BASE_URL}cart/zoho-payment-session`, {
+    method: "POST",
+    headers: { Accept: "application/json", ...(header.headers || {}) },
+  });
+  const data = await response.json();
+  if (!response.ok || !data?.res) {
+    throw new Error(data?.msg || "Unable to start Zoho payment.");
+  }
+  return data;
+};
+
+export const verifyCashAndCarryZohoPayment = async (paymentsSessionId) => {
+  const header = getHeader();
+  if (!header) throw new Error("Authorization token missing");
+  const response = await fetch(`${API_BASE_URL}cart/verify-zoho-payment`, {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      ...(header.headers || {}),
+    },
+    body: JSON.stringify({ payments_session_id: paymentsSessionId }),
+  });
+  const data = await response.json();
+  if (!response.ok || !data?.res) {
+    throw new Error(data?.msg || "Zoho payment could not be verified.");
+  }
+  return data;
+};
+
 export const paymentStatus = async (merchant_tran_id) => {
   const header = getHeader();
   const queryParams = new URLSearchParams();
@@ -2779,11 +2817,11 @@ export const getExcelQuickOrderProduct = async (
 };
 
 const getHomeBanner = async (endpoint) => {
-  const header = getHeader();
+  const token = getAuthToken();
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     method: "GET",
     headers: {
-      ...(header?.headers || {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       Accept: "application/json",
     },
   });

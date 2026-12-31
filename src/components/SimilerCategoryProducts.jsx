@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { getMostOrderCategoryProducts } from "../api/apiRequest";
-import { getLoggedInUser } from "../utils/authUtils";
+import { getLoggedInUser, isCashAndCarryBigUser } from "../utils/authUtils";
 import RelatedProductsSlider from "./RelatedProductsSlider";
 
 const SimilerCategoryProducts = ({ categoryId }) => {
   const user = getLoggedInUser();
-  const isActiveGoldUser =
+  const isActiveGoldUser = !isCashAndCarryBigUser(user) && (
     user?.is_active_gold_user === true ||
-    Number(user?.is_active_gold_user ?? user?.authorisation?.is_active_gold_user) === 1;
+    Number(user?.is_active_gold_user ?? user?.authorisation?.is_active_gold_user) === 1
+  );
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 

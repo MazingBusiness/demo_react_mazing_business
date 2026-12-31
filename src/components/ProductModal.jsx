@@ -14,15 +14,16 @@ import { GoDotFill } from "react-icons/go";
 import Swal from "sweetalert2";
 
 import { getProductDetails, getGenericProducts, getMasterProducts, addToCart, updateProductQty, downloadGenericProductList, addToWishlist, removeFromWishlist, applyOffer } from "../api/apiRequest";
-import { getLoggedInUser } from "../utils/authUtils";
+import { getLoggedInUser, isCashAndCarryBigUser } from "../utils/authUtils";
 import GlobalLoader from "./GlobalLoader";
 
 const firstValidId = (...values) =>
   values.find((value) => value !== undefined && value !== null && String(value).trim() !== "");
 
-const isActiveGoldUser = (user) =>
+const isActiveGoldUser = (user) => !isCashAndCarryBigUser(user) && (
   user?.is_active_gold_user === true ||
-  Number(user?.is_active_gold_user ?? user?.authorisation?.is_active_gold_user) === 1;
+  Number(user?.is_active_gold_user ?? user?.authorisation?.is_active_gold_user) === 1
+);
 
 const idFromPrefixedValue = (value, prefix) => {
   const text = String(value ?? "");

@@ -7,7 +7,7 @@ import CartIcon from "../assets/icons/CartIcon.svg";
 import warrantyIcon from "../assets/icons/warranty.jpeg";
 
 import ProductModal from "./ProductModal.jsx";
-import { getLoggedInUser } from "../utils/authUtils";
+import { getLoggedInUser, isCashAndCarryBigUser } from "../utils/authUtils";
 
 const getNumber = (value) => Number(String(value || 0).replace(/[^0-9.]/g, ""));
 
@@ -35,9 +35,10 @@ const ProductDetailsGrid = ({ allVarientProducts = [], loading = false, error = 
   const navigate = useNavigate();
   const user = getLoggedInUser();
   const userId = user?.id || null;
-  const isActiveGoldUser =
+  const isActiveGoldUser = !isCashAndCarryBigUser(user) && (
     user?.is_active_gold_user === true ||
-    Number(user?.is_active_gold_user ?? user?.authorisation?.is_active_gold_user) === 1;
+    Number(user?.is_active_gold_user ?? user?.authorisation?.is_active_gold_user) === 1
+  );
 
   const [priceSort, setPriceSort] = useState("popularity");
   const [selectedProduct, setSelectedProduct] = useState(null);

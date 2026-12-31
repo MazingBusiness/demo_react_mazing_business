@@ -37,6 +37,7 @@ const CartSummary = ({
   afterAppliedRefresh,
   selectedAddressId,
   canCheckout,
+  hideCheckoutButton = false,
 }) => {
   const loggedInUser = getLoggedInUser();
   const customer = loggedInUser?.user ?? loggedInUser?.data?.user ?? loggedInUser?.data ?? loggedInUser;
@@ -46,6 +47,7 @@ const CartSummary = ({
   const navigate = useNavigate();
   const location = useLocation();
   const isPaymentPage = location.pathname === "/payment";
+  const isCashAndCarryPaymentPage = location.pathname === "/cash-and-carry-payment";
 
   const [cartItems, setCartItems] = useState([]);
   const [cartSubTotal, setCartSubTotal] = useState(0);
@@ -54,6 +56,7 @@ const CartSummary = ({
   const [subTotal, setSubTotal] = useState(0);
   const [totalPayable, setTotalPayable] = useState(0);
   const [payableBreakdown, setPayableBreakdown] = useState({});
+  const [cashAndCarryExtraFeePercentage, setCashAndCarryExtraFeePercentage] = useState(0);
   const [cartLoading, setCartLoading] = useState(false);
 
   const [offerApplied, setofferApplied] = useState(0);
@@ -133,6 +136,9 @@ const CartSummary = ({
         const overDue = Number(responseData.over_due_amount || 0);
         const payable = Number(responseData.payable_amount || 0);
         const payableDetails = responseData.payable_breakdown || {};
+        setCashAndCarryExtraFeePercentage(
+          Math.max(0, Number(responseData.cash_and_carry_payment_extra_conveince_fee_percentage || 0))
+        );
         const offerDetails = responseData.offerDetails ?? null;
         const save_for_later = responseData.save_for_later || [];
         const save_for_later_category = responseData.save_for_later_category || [];
@@ -203,6 +209,9 @@ const CartSummary = ({
         const overDueAmount = Number(responseData.over_due_amount || 0);
         const totalPayableAmount = Number(responseData.payable_amount || 0);
         const payableDetails = responseData.payable_breakdown || {};
+        setCashAndCarryExtraFeePercentage(
+          Math.max(0, Number(responseData.cash_and_carry_payment_extra_conveince_fee_percentage || 0))
+        );
         const applied_offer_details = responseData.offerDetails || [];
 
         const redeemPointRaw = responseData?.m_coin_redeem_point;
@@ -353,10 +362,14 @@ const CartSummary = ({
     loadAppliedMCoin();
   }, []);
 
-  const finalTotalPayable = Math.max(
+  const amountBeforeCashAndCarryExtraFee = Math.max(
     0,
     Number(totalPayable || 0) - Number(savedAppliedCoinValue || 0)
   );
+  const cashAndCarryExtraFee = isCashAndCarryPaymentPage && isCashAndCarryCustomer
+    ? amountBeforeCashAndCarryExtraFee * cashAndCarryExtraFeePercentage / 100
+    : 0;
+  const finalTotalPayable = amountBeforeCashAndCarryExtraFee + cashAndCarryExtraFee;
 
   useEffect(() => {
     const storedCoins = localStorage.getItem("appliedCoins");
@@ -605,6 +618,13 @@ const CartSummary = ({
               </label>
             )}
 
+            {isCashAndCarryPaymentPage && isCashAndCarryCustomer && cashAndCarryExtraFeePercentage > 0 && (
+              <label>
+                Convenience Fee ({twoDecimal(cashAndCarryExtraFeePercentage)}%):
+                <span>₹ {twoDecimal(cashAndCarryExtraFee)}</span>
+              </label>
+            )}
+
             {!isCashAndCarryBigCustomer && <div className="mcoin-balance">
               <div>
                 <span className="label">You Can Earn M Coins with this order</span>
@@ -756,16 +776,18 @@ const CartSummary = ({
             </div>
           </div>
 
-          <button
-            className={`checkout-btn ${
-              canCheckout && !checkoutLoading ? "" : "disabled"
-            }`}
-            onClick={handleCheckout}
-            disabled={!canCheckout || checkoutLoading}
-          >
-            {butnText}
-            {checkoutLoading && <span className="btn-loader" />}
-          </button>
+          {!hideCheckoutButton && (
+            <button
+              className={`checkout-btn ${
+                canCheckout && !checkoutLoading ? "" : "disabled"
+              }`}
+              onClick={handleCheckout}
+              disabled={!canCheckout || checkoutLoading}
+            >
+              {butnText}
+              {checkoutLoading && <span className="btn-loader" />}
+            </button>
+          )}
           {canSendQuotation && (
             <button
               className={`checkout-btn Offer-btn`}

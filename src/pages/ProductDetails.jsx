@@ -17,7 +17,7 @@ import CartIcon from "../assets/icons/CartIcon.svg";
 import promo3 from "../assets/images/PromoImage.jpeg";
 import reviewSuccessImage from "../assets/images/BigImage.svg";
 
-import { getLoggedInUser } from "../utils/authUtils";
+import { getLoggedInUser, isCashAndCarryBigUser } from "../utils/authUtils";
 import {
   addToCart,
   addProductReview,
@@ -79,9 +79,10 @@ const GenericProductsModal = ({ isOpen, onClose, genericLink }) => {
   const [bulkDiscountApplied, setBulkDiscountApplied] = useState({});
   const [addingId, setAddingId] = useState(null);
   const user = getLoggedInUser();
-  const isGoldUser =
+  const isGoldUser = !isCashAndCarryBigUser(user) && (
     user?.is_active_gold_user === true ||
-    Number(user?.is_active_gold_user ?? user?.authorisation?.is_active_gold_user) === 1;
+    Number(user?.is_active_gold_user ?? user?.authorisation?.is_active_gold_user) === 1
+  );
 
 
   if (!isOpen || !genericLink) return null;
@@ -300,9 +301,10 @@ const ProductDetails = () => {
 
   const user = getLoggedInUser();
   const user_id = user?.id || null;
-  const isGoldUser =
+  const isGoldUser = !isCashAndCarryBigUser(user) && (
     user?.is_active_gold_user === true ||
-    Number(user?.is_active_gold_user ?? user?.authorisation?.is_active_gold_user) === 1;
+    Number(user?.is_active_gold_user ?? user?.authorisation?.is_active_gold_user) === 1
+  );
 
   const [activeTab, setActiveTab] = useState("specs");
   const [loading, setLoading] = useState(true);

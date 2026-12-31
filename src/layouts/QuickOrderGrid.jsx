@@ -21,7 +21,7 @@ import {
   addToWishlist,
   removeFromWishlist,
 } from "../api/apiRequest.jsx";
-import { getLoggedInUser } from "../utils/authUtils.js";
+import { getLoggedInUser, isCashAndCarryBigUser } from "../utils/authUtils.js";
 
 const QuickOrderGrid = ({ filters, onPriceRangeUpdate }) => {
   const navigate = useNavigate();
@@ -30,9 +30,10 @@ const QuickOrderGrid = ({ filters, onPriceRangeUpdate }) => {
   const productRequestPendingRef = useRef(false);
   const activeProductQueryRef = useRef(null);
   const user = getLoggedInUser();
-  const isActiveGoldUser =
+  const isActiveGoldUser = !isCashAndCarryBigUser(user) && (
     user?.is_active_gold_user === true ||
-    Number(user?.is_active_gold_user ?? user?.authorisation?.is_active_gold_user) === 1;
+    Number(user?.is_active_gold_user ?? user?.authorisation?.is_active_gold_user) === 1
+  );
 
   const showToast = (icon, title) => {
     Swal.fire({
